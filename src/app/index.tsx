@@ -1,131 +1,101 @@
+import React, { useState } from 'react';
+import { 
+  StyleSheet, 
+  Text, 
+  View, 
+  TextInput, 
+  TouchableOpacity, 
+  KeyboardAvoidingView, 
+  Platform,
+  Alert 
+} from 'react-native';
 
+export default function Index() {
+  const [text, setText] = useState('');
 
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import {
-  BottomTabInset,
-  MaxContentWidth,
-  Spacing,
-} from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return (
-      <ThemedText type="small">
-        use browser devtools
-      </ThemedText>
-    );
-  }
-
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press{' '}
-        <ThemedText type="code">m</ThemedText>
-        {' '}in terminal
-      </ThemedText>
-    );
-  }
-
-  const shortcut =
-    Platform.OS === 'android'
-      ? 'cmd+m (or ctrl+m)'
-      : 'cmd+d';
+  const handleSubmit = () => {
+    if (text.trim() === '') return;
+    
+    Alert.alert('Saved to Memory', `You submitted: "${text}"`);
+    setText(''); 
+  };
 
   return (
-    <ThemedText type="small">
-      press{' '}
-      <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <KeyboardAvoidingView 
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'} 
+      style={styles.container}
+    >
+      <View style={styles.innerContainer}>
+        <Text style={styles.greeting}>
+          Hello user, welcome to your personal memory companion.
+        </Text>
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView
-          type="backgroundElement"
-          style={styles.stepContainer}
-        >
-          <HintRow
-            title="Try editing"
-            hint={
-              <ThemedText type="code">
-                src/app/index.tsx
-              </ThemedText>
-            }
+        <View style={styles.formRow}>
+          <TextInput
+            style={styles.input}
+            placeholder="Type something to remember..."
+            placeholderTextColor="#666"
+            value={text}
+            onChangeText={setText}
           />
-          <HintRow
-            title="Dev tools"
-            hint={getDevMenuHint()}
-          />
-          <HintRow
-            title="Fresh start"
-            hint={
-              <ThemedText type="code">
-                npm run reset-project
-              </ThemedText>
-            }
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+          
+          <TouchableOpacity style={styles.button} onPress={handleSubmit}>
+            <Text style={styles.buttonText}>Submit</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#121212', 
     justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
   },
-  heroSection: {
+  innerContainer: {
+    width: '90%',
+    maxWidth: 450,
     alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    paddingHorizontal: 20,
   },
-  title: {
+  greeting: {
+    fontSize: 22,
+    color: '#ffffff',
     textAlign: 'center',
+    marginBottom: 25,
+    lineHeight: 30,
   },
-  code: {
-    textTransform: 'uppercase',
+  formRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  input: {
+    flex: 1,
+    height: 48,
+    backgroundColor: '#1e1e1e',
+    color: '#ffffff',
+    paddingHorizontal: 16,
+    fontSize: 16,
+    borderWidth: 1,
+    borderColor: '#333333',
+    borderRadius: 24, 
+    marginRight: 10,
+  },
+  button: {
+    height: 48,
+    backgroundColor: '#ffffff', 
+    paddingHorizontal: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 24, 
+  },
+  buttonText: {
+    color: '#121212',
+    fontSize: 14,
+    fontWeight: 'bold',
   },
 });
